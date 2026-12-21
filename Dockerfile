@@ -23,7 +23,7 @@ RUN pip install \
 
 RUN python -m playwright install-deps firefox
 RUN python -m camoufox sync \
-    && python -m camoufox set official/prerelease \
+    && python -m camoufox set official/stable/159.0-beta.43 \
     && python -m camoufox fetch
 
 WORKDIR /app
