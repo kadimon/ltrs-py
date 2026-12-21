@@ -10,6 +10,8 @@ import interfaces
 load_dotenv()
 
 SESSION = os.environ['SESSION']
+# имя воркера в Hatchet и в логах (в k3s: ltrs-<rs|ru>-<сессия>)
+WORKER_NAME = os.environ.get('WORKER_NAME') or f'scaper-{SESSION}'
 PROXY_URI = os.environ['PROXY_URI']
 MONGO_URI = os.environ['MONGO_URI']
 

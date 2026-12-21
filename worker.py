@@ -77,7 +77,7 @@ def main() -> None:
     workflows = load_workflows()
 
     worker = hatchet.worker(
-        name=f'scaper-{settings.SESSION}',
+        name=settings.WORKER_NAME,
         slots=1,
         labels=settings.WORKER_LABELS,
         workflows=workflows,
