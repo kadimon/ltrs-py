@@ -1,13 +1,17 @@
-# Сборка образа воркера на runner hs2 (docker executor, docker.sock хоста)
-# и публикация в реестр GitLab: registry-u3zgcq.pirascout.com/kadimon/ltrs-py
-#   :<короткий sha> — неизменяемый, его прописывают в k3s (modules/apps/litres.nix в k3s-nixos)
-#   :main          — последний собранный main
-stages: [build]
+# push в main → сборка образа → тег в k3s-nixos (hosts/hs0/images.json) → hs0 применяет сам → verify.
+# Общий шаблон и подробности: k3s-nixos ci/k3s-deploy.yml, docs/autodeploy.md.
+# Образ: registry-u3zgcq.pirascout.com/kadimon/ltrs-py:<короткий sha> (и :main).
+include:
+  - project: kadimon/k3s-nixos
+    file: ci/k3s-deploy.yml
 
-build:
-  stage: build
-  tags: [hs2, docker]
-  image: docker:cli
+variables:
+  APP: litres
+  K8S_NAMESPACE: litres
+  K8S_SELECTOR: app=ltrs-worker
+
+# только изменения кода/образа (README и прочее — без выкатки) или ручной запуск
+.k3s-job:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes:
@@ -17,9 +21,3 @@ build:
         - workflows/**/*
         - .gitlab-ci.yml
     - if: $CI_PIPELINE_SOURCE == "web"
-  script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
-    - docker build --pull -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" -t "$CI_REGISTRY_IMAGE:main" .
-    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
-    - docker push "$CI_REGISTRY_IMAGE:main"
-    - docker image rm "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" || true
