@@ -22,9 +22,13 @@ RUN pip install \
     && pip cache purge
 
 RUN python -m playwright install-deps firefox
-RUN python -m camoufox sync \
+# Версия браузера закреплена: с 159.0-beta.47 бинарник переименован в camoucat-bin,
+# cloverlabs-camoufox 0.6.0 его не находит. Порядок важен: fetch на чистом каталоге
+# стирает конфиг (в т.ч. pin), поэтому сначала fetch версии, потом set.
+# Последняя строка валит сборку, если браузер не найден.
+RUN python -m camoufox fetch official/159.0-beta.43 \
     && python -m camoufox set official/stable/159.0-beta.43 \
-    && python -m camoufox fetch
+    && python -c "from camoufox.pkgman import launch_path; print(launch_path())"
 
 WORKDIR /app
 
