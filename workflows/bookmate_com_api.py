@@ -143,7 +143,7 @@ class BookmateApiItem(ApiMixin, BaseLivelibWorkflow):
     input = InputLivelibBook
     output = Output
 
-    concurrency = 9
+    concurrency = 24
     # карточка + эмоции/цена/сайт параллельно + обложка — с запасом над http_timeout
     execution_timeout_sec = 60
 

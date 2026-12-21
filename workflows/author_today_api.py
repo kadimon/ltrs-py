@@ -102,8 +102,8 @@ class AuthorTodayApiItem(ApiMixin, BaseLivelibWorkflow):
                     for b in await db.con.book.find_many(
                         where={
                             "source": cls.site,
-                            # 'updated': {
-                            #     'gte': datetime.now().astimezone() - timedelta(days=7),
+                            # "updated": {
+                            #     "gte": datetime.now().astimezone() - timedelta(days=7),
                             # },
                         }
                     )
